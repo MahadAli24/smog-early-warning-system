@@ -1,0 +1,2 @@
+# Add this line to the existing spark service's volumes list:
+      - ./ml:/opt/spark-ml:ro

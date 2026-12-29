@@ -1,0 +1,50 @@
+# Merge these services and volumes into C:\\Smog-EWS\\compose.yaml.
+# Do not replace the existing Kafka, producer, or Spark service definitions.
+
+  namenode:
+    image: ghcr.io/apache/hadoop:3.5.0
+    container_name: smog-ews-namenode
+    hostname: namenode
+    user: "0:0"
+    ports:
+      - "9870:9870"
+      - "8020:8020"
+    volumes:
+      - hdfs_namenode_data:/data/name
+      - ./hadoop/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - ./hadoop/scripts/start-namenode.sh:/scripts/start-namenode.sh:ro
+    command: ["/bin/bash", "/scripts/start-namenode.sh"]
+    mem_limit: 768m
+    cpus: 1.0
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "hdfs dfsadmin -report >/dev/null 2>&1"]
+      interval: 20s
+      timeout: 10s
+      retries: 6
+      start_period: 90s
+
+  datanode:
+    image: ghcr.io/apache/hadoop:3.5.0
+    container_name: smog-ews-datanode
+    hostname: datanode
+    user: "0:0"
+    depends_on:
+      namenode:
+        condition: service_healthy
+    volumes:
+      - hdfs_datanode_data:/data/data
+      - ./hadoop/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+      - ./hadoop/hdfs-site.xml:/opt/hadoop/etc/hadoop/hdfs-site.xml:ro
+      - ./hadoop/scripts/start-datanode.sh:/scripts/start-datanode.sh:ro
+    command: ["/bin/bash", "/scripts/start-datanode.sh"]
+    mem_limit: 1g
+    cpus: 1.0
+    restart: unless-stopped
+
+# Add these two named volumes under the existing top-level "volumes:" section.
+  hdfs_namenode_data:
+    name: smog-ews-hdfs-namenode-data
+  hdfs_datanode_data:
+    name: smog-ews-hdfs-datanode-data

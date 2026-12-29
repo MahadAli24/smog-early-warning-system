@@ -1,0 +1,39 @@
+# Secrets and local environment
+.env
+.env.*
+!.env.example
+
+# Python artifacts
+__pycache__/
+*.py[cod]
+*.pyo
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+env/
+
+# Generated data, models, checkpoints, and local databases
+data/raw/**
+data/processed/**
+data/models/**
+*.db
+*.sqlite
+*.sqlite3
+checkpoints/
+predictions/
+models/
+
+# Editor and operating-system files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Backups and temporary files
+*.bak
+*.backup
+*.before-scheduler
+*.stage0.bak
+*.tmp
